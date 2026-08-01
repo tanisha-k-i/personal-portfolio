@@ -1,0 +1,311 @@
+const phrases = [
+  "Generative AI",
+  "Software Development",
+  "LLM applications",
+  "Full-stack systems",
+  "AI automation",
+  "Multimodal ML",
+  "Product engineering"
+];
+
+const skills = [
+  ["C++", "web"],
+  ["Python", "ai"],
+  ["JavaScript", "web"],
+  ["HTML", "web"],
+  ["CSS", "web"],
+  ["Responsive UI", "web"],
+  ["REST APIs", "web"],
+  ["Data Structures", "tools"],
+  ["Role-Based Access", "tools"],
+  ["TensorFlow/Keras", "ai"],
+  ["Scikit-Learn", "ai"],
+  ["OpenCV", "ai"],
+  ["Streamlit", "web"],
+  ["n8n", "automation"],
+  ["ElevenLabs", "automation"],
+  ["Git", "tools"],
+  ["GitHub", "tools"],
+  ["VS Code", "tools"],
+  ["Lovable.ai", "automation"],
+  ["Prompt Engineering", "ai"]
+];
+
+const projects = {
+  realestate: {
+    kicker: "Satellite Imagery Based Property Valuation",
+    title: "A multimodal price intelligence pipeline for real estate.",
+    body:
+      "Built a deep learning workflow that combines satellite imagery with housing data. CNN features capture visual and geographic property characteristics, while late fusion improves price prediction by blending visual and tabular signals.",
+    tags: ["CNN", "Late Fusion", "Satellite Imagery", "Housing Data"],
+    link: "https://github.com/tanisha-k-i/RealEstate-Multimodal-Valuation.git"
+  },
+  ngo: {
+    kicker: "Secure Payment & Donation Management",
+    title: "Transparent donation workflows for verified NGOs.",
+    body:
+      "Developed a governance platform with role-based access, NGO verification, donation management, fund tracking, and secure online payment processing to make nonprofit operations easier to trust.",
+    tags: ["Payments", "RBAC", "Verification", "Governance"],
+    link:
+      "https://github.com/Priyanshu6968/NIGRA---NGO-Information-Governance-for-Registration-Accountability-.git"
+  },
+  rconnect: {
+    kicker: "R Connect IIT Roorkee",
+    title: "A campus community platform for mentorship and support.",
+    body:
+      "Built a student and alumni networking product with discussion forums, announcements, experience sharing, job portals, mentorship modules, and Help for Health community fundraising.",
+    tags: ["Community", "Mentorship", "Forums", "Career Support"],
+    link: "https://github.com/tanisha-k-i/R_connect.git"
+  }
+};
+
+const canvas = document.querySelector("#scene");
+const ctx = canvas.getContext("2d");
+const glow = document.querySelector(".cursor-glow");
+const typewriter = document.querySelector("#typewriter");
+const skillGrid = document.querySelector("#skillGrid");
+const skillSearch = document.querySelector("#skillSearch");
+const filterButtons = document.querySelectorAll(".filters button");
+const modal = document.querySelector("#projectModal");
+const modalClose = document.querySelector(".modal-close");
+const modalKicker = document.querySelector("#modalKicker");
+const modalTitle = document.querySelector("#modalTitle");
+const modalBody = document.querySelector("#modalBody");
+const modalTags = document.querySelector("#modalTags");
+const modalLink = document.querySelector("#modalLink");
+const themeToggle = document.querySelector("#themeToggle");
+const themeLabel = document.querySelector(".theme-label");
+
+let width = 0;
+let height = 0;
+let particles = [];
+let phraseIndex = 0;
+let charIndex = 0;
+let deleting = false;
+let activeFilter = "all";
+let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+function getInitialTheme() {
+  const savedTheme = localStorage.getItem("portfolio-theme");
+  if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+  themeToggle.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+  themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+  localStorage.setItem("portfolio-theme", theme);
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  particles = Array.from({ length: Math.min(130, Math.floor(width / 9)) }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: (Math.random() - 0.5) * 0.35,
+    r: Math.random() * 1.7 + 0.45,
+    hue: Math.random() > 0.55 ? 186 : Math.random() > 0.5 ? 262 : 158
+  }));
+}
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, width, height);
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, "rgba(0, 229, 255, 0.08)");
+  gradient.addColorStop(0.5, "rgba(255, 107, 158, 0.05)");
+  gradient.addColorStop(1, "rgba(0, 255, 163, 0.07)");
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 1;
+
+  particles.forEach((p, i) => {
+    p.x += p.vx + (mouse.x - width / 2) * 0.000012;
+    p.y += p.vy + (mouse.y - height / 2) * 0.000012;
+    if (p.x < 0 || p.x > width) p.vx *= -1;
+    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+    ctx.beginPath();
+    ctx.fillStyle = `hsla(${p.hue}, 100%, 70%, 0.68)`;
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let j = i + 1; j < particles.length; j += 1) {
+      const q = particles[j];
+      const dx = p.x - q.x;
+      const dy = p.y - q.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 108) {
+        ctx.globalAlpha = (108 - distance) / 680;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+  });
+
+  requestAnimationFrame(animateCanvas);
+}
+
+function typeLoop() {
+  const current = phrases[phraseIndex];
+  charIndex += deleting ? -1 : 1;
+  typewriter.textContent = current.slice(0, charIndex);
+
+  if (!deleting && charIndex === current.length) {
+    deleting = true;
+    setTimeout(typeLoop, 1200);
+    return;
+  }
+
+  if (deleting && charIndex === 0) {
+    deleting = false;
+    phraseIndex = (phraseIndex + 1) % phrases.length;
+  }
+
+  setTimeout(typeLoop, deleting ? 44 : 82);
+}
+
+function renderSkills() {
+  const query = skillSearch.value.trim().toLowerCase();
+  skillGrid.innerHTML = "";
+  skills
+    .filter(([name, category]) => activeFilter === "all" || category === activeFilter)
+    .filter(([name]) => name.toLowerCase().includes(query))
+    .forEach(([name, category]) => {
+      const chip = document.createElement("article");
+      chip.className = "skill-chip";
+      chip.innerHTML = `<strong>${name}</strong><span>${category}</span>`;
+      skillGrid.appendChild(chip);
+    });
+}
+
+function openProject(key) {
+  const project = projects[key];
+  if (!project) return;
+  modalKicker.textContent = project.kicker;
+  modalTitle.textContent = project.title;
+  modalBody.textContent = project.body;
+  modalTags.innerHTML = "";
+  project.tags.forEach((tag) => {
+    const span = document.createElement("span");
+    span.textContent = tag;
+    modalTags.appendChild(span);
+  });
+  modalLink.href = project.link;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeProject() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.18 }
+);
+
+const countObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = Number(el.dataset.count);
+      const decimals = String(el.dataset.count).includes(".") ? 3 : 0;
+      const start = performance.now();
+      const duration = 1200;
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = (target * eased).toFixed(decimals);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+      countObserver.unobserve(el);
+    });
+  },
+  { threshold: 0.7 }
+);
+
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+document.querySelectorAll("[data-count]").forEach((el) => countObserver.observe(el));
+
+document.addEventListener("mousemove", (event) => {
+  mouse = { x: event.clientX, y: event.clientY };
+  glow.style.left = `${mouse.x}px`;
+  glow.style.top = `${mouse.y}px`;
+});
+
+document.querySelectorAll("[data-tilt]").forEach((card) => {
+  card.addEventListener("mousemove", (event) => {
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `rotateX(${y * -8}deg) rotateY(${x * 10}deg) translateY(-3px)`;
+  });
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "";
+  });
+});
+
+document.querySelectorAll(".magnetic").forEach((item) => {
+  item.addEventListener("mousemove", (event) => {
+    const rect = item.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
+    item.style.transform = `translate(${x * 0.12}px, ${y * 0.12}px)`;
+  });
+  item.addEventListener("mouseleave", () => {
+    item.style.transform = "";
+  });
+});
+
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    filterButtons.forEach((btn) => btn.classList.remove("active"));
+    button.classList.add("active");
+    activeFilter = button.dataset.filter;
+    renderSkills();
+  });
+});
+
+skillSearch.addEventListener("input", renderSkills);
+document.querySelectorAll(".project-card").forEach((card) => {
+  card.addEventListener("click", () => openProject(card.dataset.project));
+});
+modalClose.addEventListener("click", closeProject);
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeProject();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeProject();
+});
+
+themeToggle.addEventListener("click", () => {
+  applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+});
+
+applyTheme(getInitialTheme());
+resizeCanvas();
+animateCanvas();
+typeLoop();
+renderSkills();
+window.addEventListener("resize", resizeCanvas);
