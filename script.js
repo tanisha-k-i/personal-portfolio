@@ -80,7 +80,7 @@ const projects = {
     body:
       "Trained Extra Trees regressors on 2,499 NUBASE2020 ground-state nuclei, engineering features from decay energy, spin-parity, pairing and shell distance. Validated with leave-neutron-group-out and leave-proton-chain-out splits, reaching MAE of 0.433 and 0.461 log10 units.",
     tags: ["Extra Trees", "Scikit-learn", "Feature Engineering", "Grouped Validation"],
-    link: "https://github.com/tanisha-k-i/Beta-Decay-Prediction-.git"
+    link: "https://github.com/tanisha-k-i/beta-decay-prediction.git"
   },
   skillaudit: {
     kicker: "Skill Tag Audit",
