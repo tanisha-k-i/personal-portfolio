@@ -129,6 +129,7 @@ let charIndex = 0;
 let deleting = false;
 let activeFilter = "all";
 let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+let lastFocused = null;
 
 function getInitialTheme() {
   const savedTheme = localStorage.getItem("portfolio-theme");
@@ -235,6 +236,7 @@ function renderSkills() {
 function openProject(key) {
   const project = projects[key];
   if (!project) return;
+  lastFocused = document.activeElement;
   modalKicker.textContent = project.kicker;
   modalTitle.textContent = project.title;
   modalBody.textContent = project.body;
@@ -265,11 +267,13 @@ function openProject(key) {
   });
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
+  modalClose.focus();
 }
 
 function closeProject() {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  if (lastFocused) lastFocused.focus();
 }
 
 const revealObserver = new IntersectionObserver(
@@ -352,7 +356,15 @@ filterButtons.forEach((button) => {
 
 skillSearch.addEventListener("input", renderSkills);
 document.querySelectorAll(".project-card").forEach((card) => {
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("role", "button");
   card.addEventListener("click", () => openProject(card.dataset.project));
+  card.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openProject(card.dataset.project);
+    }
+  });
 });
 modalClose.addEventListener("click", closeProject);
 modal.addEventListener("click", (event) => {
