@@ -109,6 +109,10 @@ const glow = document.querySelector(".cursor-glow");
 const typewriter = document.querySelector("#typewriter");
 const skillGrid = document.querySelector("#skillGrid");
 const skillSearch = document.querySelector("#skillSearch");
+const skillDonutRing = document.querySelector(".skill-donut-ring");
+const skillLegend = document.querySelector("#skillLegend");
+const skillTotal = document.querySelector("#skillTotal");
+const skillMore = document.querySelector("#skillMore");
 const filterButtons = document.querySelectorAll(".filters button");
 const modal = document.querySelector("#projectModal");
 const modalClose = document.querySelector(".modal-close");
@@ -219,6 +223,44 @@ function typeLoop() {
   setTimeout(typeLoop, deleting ? 44 : 82);
 }
 
+const skillCategories = {
+  ai: { label: "AI & ML", color: "#00e5ff" },
+  web: { label: "Web", color: "#7c3aed" },
+  tools: { label: "Tools", color: "#f8c14a" },
+  automation: { label: "Automation", color: "#00ffa3" }
+};
+let skillsExpanded = false;
+
+function renderSkillChart() {
+  const counts = {};
+  skills.forEach(([, category]) => {
+    counts[category] = (counts[category] || 0) + 1;
+  });
+  const total = skills.length || 1;
+  let acc = 0;
+  const stops = [];
+  Object.entries(skillCategories).forEach(([key, meta]) => {
+    const count = counts[key] || 0;
+    const start = (acc / total) * 100;
+    acc += count;
+    const end = (acc / total) * 100;
+    stops.push(`${meta.color} ${start}% ${end}%`);
+  });
+  skillDonutRing.style.background = `conic-gradient(${stops.join(", ")})`;
+  skillTotal.textContent = skills.length;
+  skillLegend.innerHTML = Object.entries(skillCategories)
+    .map(([key, meta]) => `<span class="legend-item"><i class="legend-dot" style="background:${meta.color}"></i>${meta.label} <strong>${counts[key] || 0}</strong></span>`)
+    .join("");
+}
+
+function updateSkillCollapse() {
+  const forceOpen = activeFilter !== "all" || skillSearch.value.trim().length > 0;
+  const open = skillsExpanded || forceOpen;
+  skillGrid.classList.toggle("collapsed", !open);
+  skillMore.textContent = open ? "Show less" : `Show all ${skills.length} skills`;
+  skillMore.style.display = forceOpen ? "none" : "";
+}
+
 function renderSkills() {
   const query = skillSearch.value.trim().toLowerCase();
   skillGrid.innerHTML = "";
@@ -231,6 +273,7 @@ function renderSkills() {
       chip.innerHTML = `<strong>${name}</strong><span>${category}</span>`;
       skillGrid.appendChild(chip);
     });
+  updateSkillCollapse();
 }
 
 function openProject(key) {
@@ -382,5 +425,10 @@ applyTheme(getInitialTheme());
 resizeCanvas();
 animateCanvas();
 typeLoop();
+renderSkillChart();
 renderSkills();
+skillMore.addEventListener("click", () => {
+  skillsExpanded = !skillsExpanded;
+  updateSkillCollapse();
+});
 window.addEventListener("resize", resizeCanvas);
