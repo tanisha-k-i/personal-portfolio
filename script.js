@@ -95,9 +95,11 @@ const projects = {
     kicker: "OrderFlow - Hindi Voice-to-Structured Orders",
     title: "Turning spoken Hindi orders into structured rows a business can use.",
     body:
-      "Team project. I coordinated scope, resources and execution for a system that converts Hindi voice orders into structured entries using React, Gemini 1.5 Flash, Google Sheets and Vercel. The team logged 70+ orders over 23 days with zero missed orders and zero short-delivery disputes, and was selected among the top 20 teams nationally in the OkCredit Future Founders Internship. Certificate available on request.",
+      "Team project. I coordinated scope, resources and execution for a system that converts Hindi voice orders into structured entries using React, Gemini 1.5 Flash, Google Sheets and Vercel. The team logged 70+ orders over 23 days with zero missed orders and zero short-delivery disputes, and was selected among the top 20 teams nationally in the OkCredit Future Founders Internship. The certificate and recommendation letter are in the linked folder.",
     tags: ["React", "Gemini 1.5 Flash", "Google Sheets", "Vercel"],
-    link: ""
+    link: "https://drive.google.com/drive/folders/12Uh2Gcic6LgSCYW-tDnUAGjwbKwT20zl?usp=drive_link",
+    linkLabel: "View certificate & recommendation",
+    extraLinks: [{ label: "LinkedIn post", url: "https://lnkd.in/p/gg483iSi" }]
   }
 };
 
@@ -115,6 +117,7 @@ const modalTitle = document.querySelector("#modalTitle");
 const modalBody = document.querySelector("#modalBody");
 const modalTags = document.querySelector("#modalTags");
 const modalLink = document.querySelector("#modalLink");
+const modalExtraLinks = document.querySelector("#modalExtraLinks");
 const themeToggle = document.querySelector("#themeToggle");
 const themeLabel = document.querySelector(".theme-label");
 
@@ -248,6 +251,18 @@ function openProject(key) {
   } else {
     modalLink.style.display = "none";
   }
+  modalExtraLinks.innerHTML = "";
+  (project.extraLinks || []).forEach(({ label, url }) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noreferrer";
+    a.textContent = label;
+    a.className = "button secondary";
+    a.style.marginRight = "0.5rem";
+    a.style.marginTop = "0.5rem";
+    modalExtraLinks.appendChild(a);
+  });
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 }
