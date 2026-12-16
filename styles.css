@@ -1082,9 +1082,29 @@ h3 {
 .skill-donut-ring {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  -webkit-mask: radial-gradient(circle, transparent 53%, #000 54%);
-  mask: radial-gradient(circle, transparent 53%, #000 54%);
+}
+
+.skill-donut-ring svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.14));
+  animation: donutIn 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.donut-seg {
+  transition: stroke-dasharray 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes donutIn {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .skill-donut-center {
@@ -1110,21 +1130,34 @@ h3 {
 }
 
 .skill-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.4rem;
+  display: grid;
+  gap: 0.55rem;
 }
 
 .legend-item {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  min-width: 13rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.4rem;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
+.legend-item:hover {
+  background: var(--panel);
+}
+
 .legend-item strong {
   color: var(--text);
+}
+
+.legend-item em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .legend-dot {

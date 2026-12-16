@@ -11,7 +11,7 @@ const phrases = [
 ];
 
 const skills = [
-  ["C++", "web"],
+  ["C++", "tools"],
   ["Python", "ai"],
   ["JavaScript", "web"],
   ["HTML", "web"],
@@ -27,7 +27,6 @@ const skills = [
   ["n8n", "automation"],
   ["ElevenLabs", "automation"],
   ["Git", "tools"],
-  ["GitHub", "tools"],
   ["VS Code", "tools"],
   ["Lovable.ai", "automation"],
   ["Prompt Engineering", "ai"],
@@ -237,19 +236,27 @@ function renderSkillChart() {
     counts[category] = (counts[category] || 0) + 1;
   });
   const total = skills.length || 1;
-  let acc = 0;
-  const stops = [];
-  Object.entries(skillCategories).forEach(([key, meta]) => {
-    const count = counts[key] || 0;
-    const start = (acc / total) * 100;
-    acc += count;
-    const end = (acc / total) * 100;
-    stops.push(`${meta.color} ${start}% ${end}%`);
-  });
-  skillDonutRing.style.background = `conic-gradient(${stops.join(", ")})`;
+  const radius = 46;
+  const circumference = 2 * Math.PI * radius;
+  const gap = 6;
+  let offset = 0;
+  const segments = Object.entries(skillCategories)
+    .map(([key, meta]) => {
+      const count = counts[key] || 0;
+      const length = Math.max((count / total) * circumference - gap, 0);
+      const segment = `<circle class="donut-seg" cx="60" cy="60" r="${radius}" fill="none" stroke="${meta.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"></circle>`;
+      offset += (count / total) * circumference;
+      return segment;
+    })
+    .join("");
+  skillDonutRing.innerHTML = `<svg viewBox="0 0 120 120" role="presentation"><circle cx="60" cy="60" r="${radius}" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="10"></circle>${segments}</svg>`;
   skillTotal.textContent = skills.length;
   skillLegend.innerHTML = Object.entries(skillCategories)
-    .map(([key, meta]) => `<span class="legend-item"><i class="legend-dot" style="background:${meta.color}"></i>${meta.label} <strong>${counts[key] || 0}</strong></span>`)
+    .map(([key, meta]) => {
+      const count = counts[key] || 0;
+      const pct = Math.round((count / total) * 100);
+      return `<span class="legend-item"><i class="legend-dot" style="background:${meta.color}"></i><span>${meta.label}</span><strong>${count}</strong><em>${pct}%</em></span>`;
+    })
     .join("");
 }
 
