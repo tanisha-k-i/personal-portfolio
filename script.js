@@ -5,7 +5,9 @@ const phrases = [
   "Full-stack systems",
   "AI automation",
   "Multimodal ML",
-  "Product engineering"
+  "Product engineering",
+  "LLM evaluation",
+  "Computer vision"
 ];
 
 const skills = [
@@ -28,7 +30,15 @@ const skills = [
   ["GitHub", "tools"],
   ["VS Code", "tools"],
   ["Lovable.ai", "automation"],
-  ["Prompt Engineering", "ai"]
+  ["Prompt Engineering", "ai"],
+  ["PointNet / PointNet++", "ai"],
+  ["Grad-CAM", "ai"],
+  ["LLM Integration", "ai"],
+  ["AI Agents", "ai"],
+  ["Gemini API", "ai"],
+  ["Data Analysis", "ai"],
+  ["Linux", "tools"],
+  ["Google Sheets", "automation"]
 ];
 
 const projects = {
@@ -56,6 +66,30 @@ const projects = {
       "Built a student and alumni networking product with discussion forums, announcements, experience sharing, job portals, mentorship modules, and Help for Health community fundraising.",
     tags: ["Community", "Mentorship", "Forums", "Career Support"],
     link: "https://github.com/tanisha-k-i/R_connect.git"
+  },
+  particles: {
+    kicker: "3D Particle Shape Classification",
+    title: "Comparing classical descriptors and point-cloud networks on 8,000 synthetic particles.",
+    body:
+      "Built a four-class benchmark of 64^3 voxel volumes and 2,048-point clouds, engineered geometric descriptors, and compared rule-based classifiers, Random Forest, PointNet and PointNet++. On a two-class boundary set PointNet++ reached 87.88% accuracy; I also documented train/test geometry leakage that inflated the clean score. Deployed a Streamlit app with 3D visualisation and STL/OBJ/PLY upload.",
+    tags: ["PointNet++", "Point Clouds", "TensorFlow/Keras", "Streamlit"],
+    link: "https://github.com/tanisha-k-i/3D-Particle-Shape-Classification.git"
+  },
+  betadecay: {
+    kicker: "Beta-Decay Half-Life Prediction",
+    title: "Physics-informed regression for nuclear half-lives.",
+    body:
+      "Trained Extra Trees regressors on 2,499 NUBASE2020 ground-state nuclei, engineering features from decay energy, spin-parity, pairing and shell distance. Validated with leave-neutron-group-out and leave-proton-chain-out splits, reaching MAE of 0.433 and 0.461 log10 units.",
+    tags: ["Extra Trees", "Scikit-learn", "Feature Engineering", "Grouped Validation"],
+    link: "https://github.com/tanisha-k-i/Beta-Decay-Prediction-.git"
+  },
+  skillaudit: {
+    kicker: "Skill Tag Audit",
+    title: "How often are a model's skill tags right?",
+    body:
+      "Audited 200 model-generated skill tags across 50 job descriptions against a 54-skill controlled list. Defined correctness, synonym normalisation and nice-to-have handling, then measured tag precision at 86.0% (172/200) and required-skill recall at 85.9% (152/177). Grouped the errors into out-of-list soft skills, in-list but irrelevant tags, and missed requirements, and proposed an evidence-gated tagger with a human review queue.",
+    tags: ["LLM Evaluation", "Precision/Recall", "Python", "Data Analysis"],
+    link: "https://github.com/tanisha-k-i/skill-tag-audit.git"
   }
 };
 
