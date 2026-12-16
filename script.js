@@ -90,6 +90,14 @@ const projects = {
       "Audited 200 model-generated skill tags across 50 job descriptions against a 54-skill controlled list. Defined correctness, synonym normalisation and nice-to-have handling, then measured tag precision at 86.0% (172/200) and required-skill recall at 85.9% (152/177). Grouped the errors into out-of-list soft skills, in-list but irrelevant tags, and missed requirements, and proposed an evidence-gated tagger with a human review queue.",
     tags: ["LLM Evaluation", "Precision/Recall", "Python", "Data Analysis"],
     link: "https://github.com/tanisha-k-i/skill-tag-audit.git"
+  },
+  orderflow: {
+    kicker: "OrderFlow - Hindi Voice-to-Structured Orders",
+    title: "Turning spoken Hindi orders into structured rows a business can use.",
+    body:
+      "Team project. I coordinated scope, resources and execution for a system that converts Hindi voice orders into structured entries using React, Gemini 1.5 Flash, Google Sheets and Vercel. The team logged 70+ orders over 23 days with zero missed orders and zero short-delivery disputes, and was selected among the top 20 teams nationally in the OkCredit Future Founders Internship. Certificate available on request.",
+    tags: ["React", "Gemini 1.5 Flash", "Google Sheets", "Vercel"],
+    link: ""
   }
 };
 
@@ -233,7 +241,13 @@ function openProject(key) {
     span.textContent = tag;
     modalTags.appendChild(span);
   });
-  modalLink.href = project.link;
+  if (project.link) {
+    modalLink.style.display = "";
+    modalLink.href = project.link;
+    modalLink.textContent = project.linkLabel || "Open GitHub";
+  } else {
+    modalLink.style.display = "none";
+  }
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 }
